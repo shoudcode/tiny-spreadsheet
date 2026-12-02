@@ -15,7 +15,7 @@ u=a=>{let o=[];for(let x of a){let q=x.q;if(q){for(let v of G(q)){if(K(v))return
 k=(v,l,t)=>{let p=-1,j=-1;for(let x of l){j++;if(!S(x,v))continue;let o=z(x,v);if(t===0){if(o===0)return j}else if(t===1?o<=0:o>=0)p=j;else break}return p},
 H=(l,h,f)=>(a,...x)=>a.length<l||a.length>h?E(1):f(a,...x),
 v=H(1,2,(a,l)=>{let t=T(a[0]());if(K(t))return t;let n=a.length===2?h(N(a[1]())):1;if(K(n))return n;if(n<0)return E(1);return l?t.slice(0,n):n===0?'':t.slice(-n)}),
-p=H(1,1,(a,i)=>{let n=N(a[0]());if(K(n))return n;n=Math.floor(n);if(n<61||n>2958465)return E(5);return new Date((n-25569)*864e5).toISOString().slice(0,10).split('-').map(Number)[i]}),
+p=H(1,1,(a,i)=>{let n=N(a[0]());if(K(n))return n;n=Math.floor(n);if(n<61||n>2958465)return E(5);return +new Date((n-25569)*864e5).toJSON().slice(0,10).split('-')[i]}),
 F={
 SUM:a=>{let x=u(a);if(K(x))return x;return g(x.reduce((p,q)=>p+q,0))},
 AVERAGE:a=>{let x=u(a);if(K(x))return x;if(x.length===0)return E(0);return g(x.reduce((p,q)=>p+q,0)/x.length)},
@@ -29,7 +29,7 @@ MATCH:H(2,3,a=>{let v=a[0]();if(K(v))return v;if(v===null)return E(4);let q=a[1]
 CONCAT:a=>{let s='';for(let x of a){let q=x.q;for(let v of q?G(q):[x()]){let t=T(v);if(K(t))return t;s+=t}}return s},
 LEFT:a=>v(a,1),RIGHT:a=>v(a,0),
 LEN:H(1,1,a=>{let t=T(a[0]());return K(t)?t:t.length}),
-DATE:H(3,3,a=>{let o=a.map(x=>h(N(x()))),e=o.find(K);if(e)return e;let[y,m,n]=o;if(y<1900||y>9999)return E(5);let mo=y*12+(m-1),yy=Math.floor(mo/12);if(yy<1900)return E(5);let s=Date.UTC(yy,mo-yy*12,1)/864e5+(n-1)+25569;if(!(s>=61&&s<=2958465))return E(5);return s}),
+DATE:H(3,3,a=>{let o=a.map(x=>h(N(x()))),e=o.find(K);if(e)return e;let[y,m,n]=o;if(y<1900||y>9999)return E(5);let mo=y*12+(m-1),yy=Math.floor(mo/12);let s=Date.UTC(yy,mo-yy*12,1)/864e5+(n-1)+25569;if(!(s>=61&&s<=2958465))return E(5);return s}),
 YEAR:a=>p(a,0),MONTH:a=>p(a,1),DAY:a=>p(a,2)},
 J=src=>{
 let t=[],mm,i=0,p=0,r
@@ -71,7 +71,7 @@ if(!line)continue
 let[ref,v]=line.split('\t')
 let[c,r]=A(ref),x={}
 if(v[0]==='='){d=[];x.f=1;x.t=J(v.slice(1));x.d=d;R.push(ref)}
-else x.v=v[0]==="'"?v.slice(1):v==='TRUE'||v==='FALSE'?v==='TRUE':v!==''&&+v==v?+v:v
+else x.v=v[0]==="'"?v.slice(1):v==='TRUE'||v==='FALSE'?v==='TRUE':/^-?\d+(\.\d+)?$/.test(v)?+v:v
 m[r*32+c]=x
 }
 for(let k in m){k=+k;let x=m[k];if(!x.f)continue;let seen=new Set(),st=[...x.d];for(;st.length;){let w=st.pop();if(w===k){x.c=1;break}if(seen.has(w)||!m[w]?.f)continue;seen.add(w);st.push(...m[w].d)}}
